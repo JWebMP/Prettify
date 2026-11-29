@@ -12,15 +12,14 @@ import com.jwebmp.core.plugins.ComponentInformation;
  * @version 1.0
  * @since 2014 09 28
  */
-@ComponentInformation(name = "google-code-prettify ",
+@ComponentInformation(
+        name = "google-code-prettify ",
         description = "An embeddable script that makes source-code snippets in HTML prettier.",
         url = "https://code.google.com/archive/p/google-code-prettify")
-public class Prettify<J extends Prettify<J>>
-        extends PreFormattedText<J>
-        implements GlobalChildren
-{
+public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> implements GlobalChildren {
     @SuppressWarnings("FieldCanBeLocal")
     private final PrettifyFeature feature = new PrettifyFeature(this);
+
     private SourceCodeLanguages sourceCodeLanguage = SourceCodeLanguages.Java;
     private SourceCodePrettifyThemes sourceCodePrettifyTheme = SourceCodePrettifyThemes.Default;
 
@@ -29,8 +28,7 @@ public class Prettify<J extends Prettify<J>>
     /**
      * Constructs a new Source Code Prettify
      */
-    public Prettify()
-    {
+    public Prettify() {
         addFeature(feature);
     }
 
@@ -40,15 +38,12 @@ public class Prettify<J extends Prettify<J>>
      * @return
      */
     @Override
-    protected StringBuilder renderBeforeTag()
-    {
+    protected StringBuilder renderBeforeTag() {
         StringBuilder sb = new StringBuilder();
         sb.append(getCurrentTabIndentString())
-          .append("<?prettify lang=")
-          .append(getSourceCodeLanguage().name()
-                                         .toLowerCase());
-        if (isShowLineNums())
-        {
+                .append("<?prettify lang=")
+                .append(getSourceCodeLanguage().name().toLowerCase());
+        if (isShowLineNums()) {
             sb.append(" linenums=true");
         }
         sb.append("?>");
@@ -61,8 +56,7 @@ public class Prettify<J extends Prettify<J>>
      *
      * @return
      */
-    public SourceCodeLanguages getSourceCodeLanguage()
-    {
+    public SourceCodeLanguages getSourceCodeLanguage() {
         return sourceCodeLanguage;
     }
 
@@ -72,8 +66,7 @@ public class Prettify<J extends Prettify<J>>
      * @param sourceCodeLanguage
      */
     @SuppressWarnings("unchecked")
-    public J setSourceCodeLanguage(SourceCodeLanguages sourceCodeLanguage)
-    {
+    public J setSourceCodeLanguage(SourceCodeLanguages sourceCodeLanguage) {
         this.sourceCodeLanguage = sourceCodeLanguage;
         return (J) this;
     }
@@ -83,8 +76,7 @@ public class Prettify<J extends Prettify<J>>
      *
      * @return
      */
-    public boolean isShowLineNums()
-    {
+    public boolean isShowLineNums() {
         return showLineNums;
     }
 
@@ -95,8 +87,7 @@ public class Prettify<J extends Prettify<J>>
      * @return
      */
     @SuppressWarnings("unchecked")
-    public J setShowLineNums(boolean showLineNums)
-    {
+    public J setShowLineNums(boolean showLineNums) {
         this.showLineNums = showLineNums;
         return (J) this;
     }
@@ -106,8 +97,7 @@ public class Prettify<J extends Prettify<J>>
      *
      * @return
      */
-    public SourceCodePrettifyThemes getSourceCodePrettifyTheme()
-    {
+    public SourceCodePrettifyThemes getSourceCodePrettifyTheme() {
         return sourceCodePrettifyTheme;
     }
 
@@ -117,25 +107,21 @@ public class Prettify<J extends Prettify<J>>
      * @param theme The theme to use
      */
     @SuppressWarnings("unchecked")
-    public final J setTheme(SourceCodePrettifyThemes theme)
-    {
+    public final J setTheme(SourceCodePrettifyThemes theme) {
         sourceCodePrettifyTheme = theme;
-        if (sourceCodePrettifyTheme != null)
-        {
+        if (sourceCodePrettifyTheme != null) {
             addCssReference(theme.getCssReference());
         }
         return (J) this;
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return super.hashCode();
     }
 
     @Override
-    public boolean equals(Object o)
-    {
+    public boolean equals(Object o) {
         return super.equals(o);
     }
 }

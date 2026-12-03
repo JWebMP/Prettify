@@ -10,7 +10,7 @@ import com.jwebmp.core.utilities.TextUtilities;
  * @since 18 Dec 2014
  */
 public enum SourceCodePrettifyThemes {
-    Default("node_modules/code-prettify/bin/prettify.min.css"),
+    Default("node_modules/code-prettify/loader/prettify.css"),
     Desert("node_modules/code-prettify/styles/desert.css"),
     Doxy("node_modules/code-prettify/styles/doxy.css"),
     Sons_Of_Obsidian("node_modules/code-prettify/styles/sons-of-obsidian.css"),

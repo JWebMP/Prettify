@@ -31,8 +31,8 @@ import com.jwebmp.core.services.IPageConfigurator;
         pluginGroupId = "com.jwebmp.plugins",
         pluginArtifactId = "prettify")
 @TsDependency(value = "code-prettify", version = "^0.1.0")
-@NgScript("node_modules/code-prettify/bin/prettify.min.js")
-@NgStyleSheet("node_modules/code-prettify/bin/prettify.min.css")
+@NgScript("node_modules/code-prettify/loader/prettify.js")
+@NgStyleSheet("node_modules/code-prettify/loader/prettify.css")
 @SuppressWarnings("unused")
 public class PrettifyPageConfigurator implements IPageConfigurator<PrettifyPageConfigurator> {
     public PrettifyPageConfigurator() {

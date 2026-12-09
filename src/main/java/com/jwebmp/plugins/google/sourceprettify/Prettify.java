@@ -35,7 +35,7 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     /**
      * Constructs the HTML required for prettify to work
      *
-     * @return
+     * @return the processing instruction that tells prettify which language to apply
      */
     @Override
     protected StringBuilder renderBeforeTag() {
@@ -54,16 +54,17 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     /**
      * Gets the source code language in use
      *
-     * @return
+     * @return the language rendered into the prettify instruction
      */
     public SourceCodeLanguages getSourceCodeLanguage() {
         return sourceCodeLanguage;
     }
 
     /**
-     * Sets the language programming for
+     * Sets the programming language used to highlight the block
      *
-     * @param sourceCodeLanguage
+     * @param sourceCodeLanguage the language to highlight
+     * @return this component
      */
     @SuppressWarnings("unchecked")
     public J setSourceCodeLanguage(SourceCodeLanguages sourceCodeLanguage) {
@@ -74,7 +75,7 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     /**
      * If line numbers must be shown
      *
-     * @return
+     * @return true when line numbers are rendered
      */
     public boolean isShowLineNums() {
         return showLineNums;
@@ -83,7 +84,7 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     /**
      * Showing the line numbers
      *
-     * @param showLineNums
+     * @param showLineNums true to show line numbers
      * @return
      */
     @SuppressWarnings("unchecked")
@@ -93,9 +94,9 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     }
 
     /**
-     * Returns the current theme in place. Default is Sons of Obsidion
+     * Returns the current theme in place. Default is {@link SourceCodePrettifyThemes#Default}
      *
-     * @return
+     * @return the theme, or null when it was cleared
      */
     public SourceCodePrettifyThemes getSourceCodePrettifyTheme() {
         return sourceCodePrettifyTheme;
@@ -104,7 +105,8 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     /**
      * Sets the displaying theme that this feature will use
      *
-     * @param theme The theme to use
+     * @param theme The theme to use; null adds no stylesheet
+     * @return this component
      */
     @SuppressWarnings("unchecked")
     public final J setTheme(SourceCodePrettifyThemes theme) {

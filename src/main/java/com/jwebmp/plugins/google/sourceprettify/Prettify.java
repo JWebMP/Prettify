@@ -26,6 +26,11 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     private boolean showLineNums;
 
     /**
+     * When true the text is written into the block as markup; by default it is escaped as plain text
+     */
+    private boolean rawHtml;
+
+    /**
      * Constructs a new Source Code Prettify
      */
     public Prettify() {
@@ -42,13 +47,75 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
         StringBuilder sb = new StringBuilder();
         sb.append(getCurrentTabIndentString())
                 .append("<?prettify lang=")
-                .append(getSourceCodeLanguage().name().toLowerCase());
+                .append(getSourceCodeLanguage().getCode());
         if (isShowLineNums()) {
             sb.append(" linenums=true");
         }
         sb.append("?>");
         sb.append(getNewLine());
         return sb;
+    }
+
+    /**
+     * Renders the text of the block. By default the text is source code and is HTML escaped ({@code &}, {@code <} and
+     * {@code >}) so that it is displayed as written; prettify reads it back as text. With {@link #setRawHtml(boolean)}
+     * the text is written exactly as given.
+     *
+     * @param sb the builder to append to
+     * @return the builder holding the rendered text
+     */
+    @Override
+    protected StringBuilder getText(StringBuilder sb) {
+        if (rawHtml) {
+            return super.getText(sb);
+        }
+        String text = getText();
+        if (text == null || isInlineClosingTag()) {
+            return new StringBuilder();
+        }
+        return sb.append(escapeText(text));
+    }
+
+    /**
+     * Escapes the characters that are significant in HTML text content
+     *
+     * @param text the text to escape
+     * @return the escaped text
+     */
+    static String escapeText(String text) {
+        StringBuilder out = new StringBuilder(text.length() + 16);
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            switch (c) {
+                case '&' -> out.append("&amp;");
+                case '<' -> out.append("&lt;");
+                case '>' -> out.append("&gt;");
+                default -> out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /**
+     * If the text is written into the block as raw HTML instead of being escaped
+     *
+     * @return true when the text is not escaped
+     */
+    public boolean isRawHtml() {
+        return rawHtml;
+    }
+
+    /**
+     * Chooses whether the text of the block is raw HTML. Default false: the text is source code and is escaped. Set
+     * this only for trusted markup, such as pre-highlighted spans, because the text is then written unescaped.
+     *
+     * @param rawHtml true to write the text as given
+     * @return this component
+     */
+    @SuppressWarnings("unchecked")
+    public J setRawHtml(boolean rawHtml) {
+        this.rawHtml = rawHtml;
+        return (J) this;
     }
 
     /**
@@ -103,13 +170,17 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     }
 
     /**
-     * Sets the displaying theme that this feature will use
+     * Sets the displaying theme that this feature will use. A theme set earlier is replaced, so only the most
+     * recent theme stylesheet is linked by this component.
      *
      * @param theme The theme to use; null adds no stylesheet
      * @return this component
      */
     @SuppressWarnings("unchecked")
     public final J setTheme(SourceCodePrettifyThemes theme) {
+        if (sourceCodePrettifyTheme != null) {
+            removeCssReference(sourceCodePrettifyTheme.getCssReference());
+        }
         sourceCodePrettifyTheme = theme;
         if (sourceCodePrettifyTheme != null) {
             addCssReference(theme.getCssReference());

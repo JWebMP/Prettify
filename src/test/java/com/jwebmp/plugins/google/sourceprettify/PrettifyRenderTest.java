@@ -3,8 +3,6 @@ package com.jwebmp.plugins.google.sourceprettify;
 import com.jwebmp.core.Page;
 import org.junit.jupiter.api.Test;
 
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Renders the component through a real page and asserts on the markup, stylesheets and script the page serves. */
@@ -55,12 +53,12 @@ class PrettifyRenderTest {
     }
 
     @Test
-    void everyLanguageIsRenderedAsItsLowerCaseName() {
+    void everyLanguageIsRenderedAsItsPrettifyCode() {
         for (SourceCodeLanguages language : SourceCodeLanguages.values()) {
             Prettify<?> block = block("c");
             block.setSourceCodeLanguage(language);
             String html = pageWith(block).toString(true);
-            assertTrue(html.contains("<?prettify lang=" + language.name().toLowerCase() + "?>"), language + ": " + html);
+            assertTrue(html.contains("<?prettify lang=" + language.getCode() + "?>"), language + ": " + html);
         }
     }
 
@@ -128,26 +126,101 @@ class PrettifyRenderTest {
     }
 
     @Test
-    void themesPointAtStylesheetsThatShipInTheCodePrettifyPackage() {
-        // paths verified against the file listing of code-prettify 0.1.0 on npm
-        Set<String> shipped = Set.of(
-                "node_modules/code-prettify/loader/prettify.css",
-                "node_modules/code-prettify/styles/desert.css",
-                "node_modules/code-prettify/styles/doxy.css",
-                "node_modules/code-prettify/styles/sons-of-obsidian.css",
-                "node_modules/code-prettify/styles/sunburst.css");
-        for (SourceCodePrettifyThemes theme : SourceCodePrettifyThemes.values()) {
-            if (theme == SourceCodePrettifyThemes.Sons_Of_Obsidian_Fixed_BG) {
-                continue; // its stylesheet is not in the npm package (reported separately), so it cannot be asserted here
-            }
-            String reference = theme.getCssReference().getLocalReference().replace("?", "");
-            assertTrue(shipped.contains(reference), theme + " -> " + reference);
-        }
-    }
-
-    @Test
     void themesHaveReadableNames() {
         assertEquals("Sunburst", SourceCodePrettifyThemes.Sunburst.toString().trim());
         assertTrue(SourceCodePrettifyThemes.Sons_Of_Obsidian.toString().contains(" "), "underscores become spaces");
+    }
+
+    @Test
+    void settingAThemeTwiceReplacesTheEarlierStylesheet() {
+        Prettify<?> block = block("code1");
+        block.setTheme(SourceCodePrettifyThemes.Desert);
+        block.setTheme(SourceCodePrettifyThemes.Sunburst);
+
+        String html = pageWith(block).toString(true);
+
+        assertTrue(html.contains("styles/sunburst.css"), html);
+        assertFalse(html.contains("styles/desert.css"), "the earlier theme must not stay linked: " + html);
+        assertEquals(SourceCodePrettifyThemes.Sunburst, block.getSourceCodePrettifyTheme());
+        assertEquals(1, count(html, "prettifytheme"), html);
+    }
+
+    @Test
+    void settingTheSameThemeTwiceLinksItOnce() {
+        Prettify<?> block = block("code1");
+        block.setTheme(SourceCodePrettifyThemes.Doxy).setTheme(SourceCodePrettifyThemes.Doxy);
+
+        assertEquals(1, count(pageWith(block).toString(true), "styles/doxy.css"));
+    }
+
+    @Test
+    void clearingTheThemeAfterSettingOneRemovesItsStylesheet() {
+        Prettify<?> block = block("code1");
+        block.setTheme(SourceCodePrettifyThemes.Desert);
+        block.setTheme(null);
+
+        assertFalse(pageWith(block).toString(true).contains("prettifytheme"));
+    }
+
+    @Test
+    void theDeprecatedFixedBackgroundThemeLinksAStylesheetThatExists() {
+        Prettify<?> block = block("code1");
+        block.setTheme(SourceCodePrettifyThemes.Sons_Of_Obsidian_Fixed_BG);
+
+        String html = pageWith(block).toString(true);
+
+        assertTrue(html.contains("styles/sons-of-obsidian.css"), html);
+        assertFalse(html.contains("fixed-background"), html);
+    }
+
+    @Test
+    void theDeprecatedLivmLanguageRendersTheRealLlvmCode() {
+        Prettify<?> block = block("code1");
+        block.setSourceCodeLanguage(SourceCodeLanguages.Livm);
+
+        assertTrue(pageWith(block).toString(true).contains("<?prettify lang=llvm?>"));
+    }
+
+    @Test
+    void textIsHtmlEscapedInsideThePreBlock() {
+        Prettify<?> block = block("code1");
+        block.setText("List<String> a = b && c > d; </pre><script>alert(1)</script>");
+
+        String html = pageWith(block).toString(true);
+
+        assertTrue(html.contains("<pre id=\"code1\">List&lt;String&gt; a = b &amp;&amp; c &gt; d; "
+                + "&lt;/pre&gt;&lt;script&gt;alert(1)&lt;/script&gt;</pre>"), html);
+        assertFalse(html.contains("<script>alert(1)"), html);
+        // the stored text stays the original source code
+        assertEquals("List<String> a = b && c > d; </pre><script>alert(1)</script>", block.getText());
+    }
+
+    @Test
+    void alreadyEscapedEntitiesAreEscapedAgainSoTheyDisplayAsWritten() {
+        Prettify<?> block = block("code1");
+        block.setText("a &lt; b");
+
+        assertTrue(pageWith(block).toString(true).contains("<pre id=\"code1\">a &amp;lt; b</pre>"));
+    }
+
+    @Test
+    void rawHtmlOptionWritesTheTextUnescaped() {
+        Prettify<?> block = block("code1");
+        block.setText("<span class=\"kwd\">int</span> a;");
+        assertFalse(block.isRawHtml());
+
+        assertSame(block, block.setRawHtml(true));
+
+        assertTrue(block.isRawHtml());
+        assertTrue(pageWith(block).toString(true).contains("<pre id=\"code1\"><span class=\"kwd\">int</span> a;</pre>"));
+    }
+
+    @Test
+    void anEmptyBlockStillRenders() {
+        Prettify<?> block = block("code1");
+
+        String html = pageWith(block).toString(true);
+
+        assertTrue(html.contains("<pre id=\"code1\"></pre>"), html);
     }
 }

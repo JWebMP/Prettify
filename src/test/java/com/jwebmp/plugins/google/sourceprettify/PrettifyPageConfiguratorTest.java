@@ -12,6 +12,7 @@ import java.lang.module.ModuleDescriptor;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,7 +30,12 @@ class PrettifyPageConfiguratorTest {
 
     @Test
     void loadsTheLoaderScriptAndDefaultStylesheetThatShipInThePackage() {
-        assertEquals("node_modules/code-prettify/loader/prettify.js", TYPE.getAnnotation(NgScript.class).value());
+        NgScript[] scripts = TYPE.getAnnotationsByType(NgScript.class);
+        NgScript core = Arrays.stream(scripts).filter(x -> x.value().equals("node_modules/code-prettify/loader/prettify.js")).findFirst().orElseThrow();
+        for (NgScript script : scripts) {
+            assertTrue(script == core || script.sortOrder() > core.sortOrder(),
+                    script.value() + " registers a handler on the core script, so it has to load after it");
+        }
         assertEquals("node_modules/code-prettify/loader/prettify.css", TYPE.getAnnotation(NgStyleSheet.class).value());
     }
 

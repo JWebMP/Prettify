@@ -38,22 +38,22 @@ public class Prettify<J extends Prettify<J>> extends PreFormattedText<J> impleme
     }
 
     /**
-     * Constructs the HTML required for prettify to work
-     *
-     * @return the processing instruction that tells prettify which language to apply
+     * Marks the block for prettify. The {@code prettyprint} class selects the block, {@code lang-<code>} selects the language
+     * and {@code linenums} switches the line numbers on. These classes are what code-prettify documents and honours in every
+     * browser; the {@code <?prettify lang=...?>} processing instruction is not used because Chrome parses it into a
+     * processing-instruction node whose data no longer carries the {@code prettify} keyword code-prettify looks for, so
+     * a block configured only that way is never highlighted there.
      */
     @Override
-    protected StringBuilder renderBeforeTag() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(getCurrentTabIndentString())
-                .append("<?prettify lang=")
-                .append(getSourceCodeLanguage().getCode());
-        if (isShowLineNums()) {
-            sb.append(" linenums=true");
+    protected void init() {
+        if (!isInitialized()) {
+            addClass("prettyprint");
+            addClass("lang-" + getSourceCodeLanguage().getCode());
+            if (isShowLineNums()) {
+                addClass("linenums");
+            }
         }
-        sb.append("?>");
-        sb.append(getNewLine());
-        return sb;
+        super.init();
     }
 
     /**

@@ -27,17 +27,19 @@ class PrettifyRenderTest {
     }
 
     @Test
-    void rendersAProcessingInstructionForTheLanguageDirectlyBeforeThePreBlock() {
+    void marksTheBlockWithTheClassesPrettifyReads() {
         Prettify<?> block = block("code1");
         block.setText("int a = 1;");
 
         String html = pageWith(block).toString(true);
 
-        int instruction = html.indexOf("<?prettify lang=java?>");
-        int pre = html.indexOf("<pre id=\"code1\">int a = 1;</pre>");
-        assertTrue(instruction >= 0, html);
-        assertTrue(pre > instruction, "the instruction has to precede the block it configures: " + html);
+        assertTrue(html.contains("<pre class=\"prettyprint lang-java\" id=\"code1\">int a = 1;</pre>"), html);
         assertFalse(html.contains("linenums"), "line numbers are off by default");
+    }
+
+    @Test
+    void noProcessingInstructionIsRenderedBecauseChromeDoesNotPassItToPrettify() {
+        assertFalse(pageWith(block("code1")).toString(true).contains("<?prettify"));
     }
 
     @Test
@@ -47,7 +49,9 @@ class PrettifyRenderTest {
 
         String html = pageWith(block).toString(true);
 
-        assertTrue(html.contains("<?prettify lang=python linenums=true?>"), html);
+        assertTrue(html.contains("prettyprint"), html);
+        assertTrue(html.contains("lang-python"), html);
+        assertTrue(html.contains("linenums"), html);
         assertEquals(SourceCodeLanguages.Python, block.getSourceCodeLanguage());
         assertTrue(block.isShowLineNums());
     }
@@ -58,7 +62,7 @@ class PrettifyRenderTest {
             Prettify<?> block = block("c");
             block.setSourceCodeLanguage(language);
             String html = pageWith(block).toString(true);
-            assertTrue(html.contains("<?prettify lang=" + language.getCode() + "?>"), language + ": " + html);
+            assertTrue(html.contains("lang-" + language.getCode() + "\""), language + ": " + html);
         }
     }
 
@@ -71,9 +75,8 @@ class PrettifyRenderTest {
 
         String html = pageWith(sql, xml).toString(true);
 
-        assertTrue(html.indexOf("lang=sql") < html.indexOf("<pre id=\"a\""));
-        assertTrue(html.indexOf("lang=xml") > html.indexOf("<pre id=\"a\""));
-        assertTrue(html.indexOf("lang=xml") < html.indexOf("<pre id=\"b\""));
+        assertTrue(html.contains("<pre class=\"prettyprint lang-sql\" id=\"a\""), html);
+        assertTrue(html.contains("<pre class=\"prettyprint lang-xml\" id=\"b\""), html);
     }
 
     @Test
@@ -178,7 +181,7 @@ class PrettifyRenderTest {
         Prettify<?> block = block("code1");
         block.setSourceCodeLanguage(SourceCodeLanguages.Livm);
 
-        assertTrue(pageWith(block).toString(true).contains("<?prettify lang=llvm?>"));
+        assertTrue(pageWith(block).toString(true).contains("lang-llvm"));
     }
 
     @Test
@@ -188,7 +191,7 @@ class PrettifyRenderTest {
 
         String html = pageWith(block).toString(true);
 
-        assertTrue(html.contains("<pre id=\"code1\">List&lt;String&gt; a = b &amp;&amp; c &gt; d; "
+        assertTrue(html.contains("<pre class=\"prettyprint lang-java\" id=\"code1\">List&lt;String&gt; a = b &amp;&amp; c &gt; d; "
                 + "&lt;/pre&gt;&lt;script&gt;alert(1)&lt;/script&gt;</pre>"), html);
         assertFalse(html.contains("<script>alert(1)"), html);
         // the stored text stays the original source code
@@ -200,7 +203,7 @@ class PrettifyRenderTest {
         Prettify<?> block = block("code1");
         block.setText("a &lt; b");
 
-        assertTrue(pageWith(block).toString(true).contains("<pre id=\"code1\">a &amp;lt; b</pre>"));
+        assertTrue(pageWith(block).toString(true).contains("<pre class=\"prettyprint lang-java\" id=\"code1\">a &amp;lt; b</pre>"));
     }
 
     @Test
@@ -212,7 +215,7 @@ class PrettifyRenderTest {
         assertSame(block, block.setRawHtml(true));
 
         assertTrue(block.isRawHtml());
-        assertTrue(pageWith(block).toString(true).contains("<pre id=\"code1\"><span class=\"kwd\">int</span> a;</pre>"));
+        assertTrue(pageWith(block).toString(true).contains("<pre class=\"prettyprint lang-java\" id=\"code1\"><span class=\"kwd\">int</span> a;</pre>"));
     }
 
     @Test
@@ -221,6 +224,6 @@ class PrettifyRenderTest {
 
         String html = pageWith(block).toString(true);
 
-        assertTrue(html.contains("<pre id=\"code1\"></pre>"), html);
+        assertTrue(html.contains("<pre class=\"prettyprint lang-java\" id=\"code1\"></pre>"), html);
     }
 }

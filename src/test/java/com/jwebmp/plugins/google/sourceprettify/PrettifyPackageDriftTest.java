@@ -1,5 +1,6 @@
 package com.jwebmp.plugins.google.sourceprettify;
 
+import com.jwebmp.core.base.angular.client.annotations.angularconfig.NgScript;
 import com.jwebmp.core.base.angular.client.annotations.typescript.TsDependency;
 import org.junit.jupiter.api.Test;
 
@@ -47,6 +48,20 @@ class PrettifyPackageDriftTest {
             String code = language.getCode();
             boolean resolves = builtIn.contains(code) || files.contains("loader/lang-" + code + ".js");
             assertTrue(resolves, language + " renders lang=" + code + ", which code-prettify 0.1.0 does not handle");
+        }
+    }
+
+    @Test
+    void everyLanguageTheCoreDoesNotHandleHasItsLanguageScriptRegisteredOnThePage() throws IOException {
+        Set<String> builtIn = lines("builtin-language-codes.txt");
+        Set<String> registered = Arrays.stream(PrettifyPageConfigurator.class.getAnnotationsByType(NgScript.class))
+                .map(NgScript::value).collect(Collectors.toSet());
+        for (SourceCodeLanguages language : SourceCodeLanguages.values()) {
+            if (!builtIn.contains(language.getCode())) {
+                assertTrue(registered.contains(PACKAGE_PREFIX + "loader/lang-" + language.getCode() + ".js"),
+                        language + " is not handled by the prettify core and its loader/lang-" + language.getCode()
+                                + ".js is not registered, so a block of that language would not be highlighted");
+            }
         }
     }
 
